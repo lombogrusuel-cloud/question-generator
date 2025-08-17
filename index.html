@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .form-section {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .clear-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .clear-btn:hover {
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .questions-output {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            min-height: 200px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .question-item {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .question-type {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .options {
+            margin-top: 15px;
+        }
+
+        .option {
+            background: white;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .correct-answer {
+            background: #d4edda !important;
+            border-color: #c3e6cb !important;
+            font-weight: 600;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Question Generator</h1>
+            <p class="subtitle">Create custom questions for quizzes, tests, and study materials</p>
+        </div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="topic">Topic/Subject:</label>
+                <input type="text" id="topic" placeholder="e.g., World History, Mathematics, Science">
+            </div>
+
+            <div class="form-group">
+                <label for="questionType">Question Type:</label>
+                <select id="questionType">
+                    <option value="multiple-choice">Multiple Choice</option>
+                    <option value="true-false">True/False</option>
+                    <option value="short-answer">Short Answer</option>
+                    <option value="essay">Essay</option>
+                    <option value="fill-blank">Fill in the Blank</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="difficulty">Difficulty Level:</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="numQuestions">Number of Questions:</label>
+                <select id="numQuestions">
+                    <option value="1">1</option>
+                    <option value="3">3</option>
+                    <option value="5" selected>5</option>
+                    <option value="10">10</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="customPrompt">Custom Instructions (Optional):</label>
+                <textarea id="customPrompt" placeholder="Add any specific requirements or focus areas..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="generateQuestions()">Generate Questions</button>
+                <button class="clear-btn" onclick="clearQuestions()">Clear All</button>
+            </div>
+        </div>
+
+        <div class="questions-output" id="questionsOutput">
+            <div class="empty-state">
+                <p>Generated questions will appear here...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let questionBank = {
+            'science': {
+                'easy': [
+                    'What is the chemical symbol for water?',
+                    'How many bones are in an adult human body?',
+                    'What gas do plants absorb from the atmosphere?',
+                    'What is the center of an atom called?',
+                    'Which planet is closest to the Sun?'
+                ],
+                'medium': [
+                    'Explain the process of photosynthesis.',
+                    'What is the difference between mitosis and meiosis?',
+                    'How does natural selection work?',
+                    'What are the three laws of motion?',
+                    'Describe the water cycle.'
+                ],
+                'hard': [
+                    'Analyze the role of enzymes in biochemical reactions.',
+                    'Compare quantum mechanics and classical physics.',
+                    'Explain the molecular basis of genetic inheritance.',
+                    'Discuss the thermodynamic principles in living systems.',
+                    'Evaluate the evidence for plate tectonics.'
+                ]
+            },
+            'history': {
+                'easy': [
+                    'In which year did World War II end?',
+                    'Who was the first President of the United States?',
+                    'Which empire built Machu Picchu?',
+                    'What year did the Berlin Wall fall?',
+                    'Who painted the Mona Lisa?'
+                ],
+                'medium': [
+                    'What were the main causes of World War I?',
+                    'How did the Industrial Revolution change society?',
+                    'What was the significance of the Magna Carta?',
+                    'Explain the causes of the French Revolution.',
+                    'What led to the fall of the Roman Empire?'
+                ],
+                'hard': [
+                    'Analyze the long-term impacts of colonialism in Africa.',
+                    'Compare the political philosophies of different Enlightenment thinkers.',
+                    'Evaluate the effectiveness of the New Deal programs.',
+                    'Discuss the role of propaganda in 20th-century conflicts.',
+                    'Assess the factors that led to the Cold War.'
+                ]
+            },
+            'mathematics': {
+                'easy': [
+                    'What is 7 × 8?',
+                    'Solve for x: 2x + 5 = 15',
